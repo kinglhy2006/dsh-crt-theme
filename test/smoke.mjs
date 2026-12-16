@@ -128,11 +128,13 @@ assert(body.hasAttribute("data-dsh-crt"), "body gets the skin attribute");
 assert(body.hasAttribute("data-ds-dark-theme"), "dark branch enabled");
 
 assert(injectedSlots.includes("conversation.input.overlay"), "declares the composer overlay slot");
-assert(registrations.length === 2, "registers both slot components");
+assert(registrations.length === 3, "registers the lights, dashboard and plan button");
 const registered = registrations.find(r => r.options.name === "conversation.input.overlay");
 const dashboard = registrations.find(r => r.options.name === "sidebar.footer.action");
+const plan = registrations.find(r => r.options.name === "conversation.input.left");
 assert(Boolean(registered), "registration targets the composer overlay");
 assert(Boolean(dashboard), "registration targets the sidebar footer");
+assert(Boolean(plan) && plan.options.id === "crt-plan-button", "plan button keeps its own slot id");
 assert(dashboard.options.id === "crt-dash", "dashboard keeps its own slot id");
 assert(Boolean(dashboard) && typeof dashboard.component === "function", "dashboard supplies a component");
 assert(typeof registered.component === "function", "registration supplies a component");

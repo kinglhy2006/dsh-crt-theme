@@ -16,8 +16,11 @@ import { fileURLToPath } from 'node:url';
 import { homedir, cpus, freemem, totalmem } from 'node:os';
 import * as zlib from 'node:zlib';
 
-const CONFIG_PATH =
-  process.env.DSH_BALANCE_CONFIG || 'E:\\codex-files\\tools\\deepseek-balance\\deepseek_config.json';
+const CONFIG_PATHS = [
+  process.env.DSH_BALANCE_CONFIG,
+  join(homedir(), '.dsh', 'deepseek-balance.json'),
+  'E:\\codex-files\\tools\\deepseek-balance\\deepseek_config.json',
+].filter(Boolean);
 const BALANCE_URL = 'https://api.deepseek.com/user/balance';
 const CACHE_MS = 60_000;
 const ROUTE_PATH = '/dsh-crt-theme/balance';
@@ -42,11 +45,19 @@ function recordReport(entry) {
 }
 
 async function readApiKey() {
-  const raw = await readFile(CONFIG_PATH, 'utf8');
-  const parsed = JSON.parse(raw);
-  const key = typeof parsed.api_key === 'string' ? parsed.api_key.trim() : '';
-  if (key === '') throw new Error('余额配置里没有 api_key');
-  return key;
+  let lastError;
+  for (const configPath of CONFIG_PATHS) {
+    try {
+      const raw = await readFile(configPath, 'utf8');
+      const parsed = JSON.parse(raw);
+      const key = typeof parsed.api_key === 'string' ? parsed.api_key.trim() : '';
+      if (key === '') throw new Error('余额配置里没有 api_key');
+      return key;
+    } catch (error) {
+      lastError = error;
+    }
+  }
+  throw lastError ?? new Error('找不到余额配置文件');
 }
 
 async function fetchBalance() {
